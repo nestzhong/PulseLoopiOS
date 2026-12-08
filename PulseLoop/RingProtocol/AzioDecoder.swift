@@ -19,6 +19,8 @@ import Foundation
 /// would otherwise decode as 262143 steps and 204.7 °C.
 @MainActor
 final class AzioDecoder {
+    nonisolated deinit {}   // skip the main-actor isolated-deinit hop (crashes on older sim runtimes)
+
     private struct SleepRecord {
         let timestamp: Date
         var mode: UInt8
