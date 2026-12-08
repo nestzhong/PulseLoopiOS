@@ -61,6 +61,9 @@ final class RingBLEClient: NSObject {
         // it never auto-claims at scan. It's reached by an explicit "Colmi R11 (Da Rings app)"
         // carousel pick (`preferredFamily = .crp`), iOS having no post-connect re-route like Android's.
         CRPCoordinator.self,
+        // AIZO matches manufacturer company id 0xFEC5 / the `DF31` service — both family-exclusive,
+        // and neither is a name, so it cannot shadow any coordinator above.
+        AzioCoordinator.self,
         // Last is RWfit's documented slot, pinned by `testRWfitIsRegisteredLast`: the `A00A` service
         // and company IDs `0x05D6`/`0x06D6`, no name matching at all.
         RWfitCoordinator.self,
@@ -809,11 +812,18 @@ extension RingBLEClient: CBCentralManagerDelegate {
     ) {
         MainActor.assumeIsolated {
             let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name
-            let matchedType = matchDeviceType(name: name, advertisementData: advertisementData)
-            let matchedModel = WearableModel.model(advertisedName: name)
+            let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matchedType = matchDeviceType(name: trimmedName, advertisementData: advertisementData)
+            let matchedModel = WearableModel.model(advertisedName: trimmedName)
             // List any *named* peripheral so the user can always find their ring, even if its
             // advertisement omits the service UUID / manufacturer bytes; recognized rings sort first.
-            guard let displayName = name, !displayName.isEmpty else { return }
+            //
+            // A recognized family may advertise no local name at all — the AIZO RING is the first.
+            // In that case fall back to the family's display name so the ring is still selectable;
+            // an *unrecognized* anonymous peripheral is still dropped, because there is nothing to
+            // show and nothing that could connect to it.
+            let displayName = (trimmedName?.isEmpty == false ? trimmedName : nil) ?? matchedType?.displayName
+            guard let displayName else { return }
             discoveredPeripherals[peripheral.identifier] = peripheral
             // Keep the model tag when the matched family is *any* the card can resolve to, not just its
             // default — a Colmi claimed as `.colmiSmartHealth` is still a "Colmi R09".

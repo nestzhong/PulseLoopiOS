@@ -32,6 +32,10 @@ enum RingDeviceType: String, Codable, CaseIterable, Sendable {
     /// its `fdda` service post-connect (issue #29, zaggash's ring). Reached on iOS by picking the
     /// "Colmi R11 (Da Rings app)" card. See `CRPCoordinator`.
     case crp
+    /// AIZO RING (`H50_001`, vendor app `com.eiot.be.ring`). Identified from manufacturer data
+    /// (`0xC5FE`) or the advertised `DF31` service — its advertisement carries **no local name**.
+    /// See `AzioCoordinator`.
+    case azio
 
     /// Human-facing default name when no advertised name is available.
     var displayName: String {
@@ -44,6 +48,7 @@ enum RingDeviceType: String, Codable, CaseIterable, Sendable {
         case .ycbt: return "YCBT / SmartHealth ring"
         case .rwfit: return "RWfit ring"
         case .crp: return "Colmi / Moyoung ring (CRP)"
+        case .azio: return "AIZO RING"
         }
     }
 }

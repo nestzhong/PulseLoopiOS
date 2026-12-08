@@ -822,7 +822,7 @@ final class PairingMatchingTests: XCTestCase {
     func testLimitedSupportFamiliesCarryTheBadge() {
         let limitedByDefault: Set<String> = [
             WearableModel.tk5.id, WearableModel.luckRingTK18.id, WearableModel.rwfitRing.id,
-            WearableModel.colmiR11CRP.id,
+            WearableModel.colmiR11CRP.id, WearableModel.azioRing.id,
         ]
         for model in WearableModel.catalog {
             let expected: WearableSupportLevel = limitedByDefault.contains(model.id) ? .limited : .full
