@@ -64,7 +64,8 @@ final class AzioProtocolTests: XCTestCase {
     }
 
     func testAssemblerResynchronisesOnGarbagePrefix() {
-        let frame = [UInt8](AzioFrame.build([0x79], sequence: 0))
+        // Commands are always two bytes, so the smallest legitimate `len` is 2 + 2 (CRC) = 4.
+        let frame = [UInt8](AzioFrame.build([0x79, 0x01], sequence: 0))
         let assembler = AzioFrameAssembler()
         // A stray byte before a valid frame must be dropped, not wedge the buffer.
         XCTAssertEqual(assembler.append(Data([0xAA] + frame)), [frame])
