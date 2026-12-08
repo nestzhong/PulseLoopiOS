@@ -71,7 +71,7 @@ enum RingAppVariant: String, CaseIterable, Identifiable, Sendable {
         // detects the framing from the GATT, so there is nothing for the user to declare.
         // CRP is the converse: the app *is* the distinction, but it's declared by picking the
         // "Colmi R11 (Da Rings app)" card, so by the time we're here the family is already settled.
-        case .jring, .tk5, .luckRing, .ycbt, .rwfit, .crp: return nil
+        case .jring, .tk5, .luckRing, .ycbt, .rwfit, .crp, .azio: return nil
         }
     }
 
@@ -142,6 +142,10 @@ extension RingDeviceType {
         // zaggash's ring (sleep, the all-day vital timelines, a real SpO₂ reading), but the newest
         // opcodes aren't yet — so it keeps the "Limited support" badge until a full validation pass.
         case .crp: return .limited
+        // AIZO RING: the protocol is reconstructed from the vendor SDK and checked byte-for-byte
+        // against a hardware capture (351 health records, two sleep nights), but no iOS session has
+        // yet validated bonding or the HID advertisement conflict — see tasks/azio-protocol.md.
+        case .azio: return .limited
         }
     }
 }
@@ -259,6 +263,17 @@ extension WearableModel {
         tint: PulseColors.hrv, blurb: "HR · Steps",
         advertisedNamePatterns: [], imageName: "yawell-r11",
         forcedFamilyScanMatches: [.jring, .crp]
+    )
+
+    /// AIZO RING (`H50_001`) — the vendor app is `com.eiot.be.ring`, and the ring advertises **no
+    /// local name at all**, so there is no name pattern to match. `AzioCoordinator` claims it from
+    /// the manufacturer data / `DF31` service; the pairing row falls back to the family's display
+    /// name. No `imageName`: there is no product art, and `RingArtView`'s generic ring is the honest
+    /// fallback.
+    static let azioRing = WearableModel(
+        id: "azio-h50", displayName: "AIZO RING", brand: "AIZO", family: .azio,
+        tint: PulseColors.info, blurb: "HR · HRV · SpO₂ · Temp · Sleep · Steps",
+        advertisedNamePatterns: []
     )
 
     // Yawell-branded variants of the same hardware.
@@ -406,6 +421,7 @@ extension WearableModel {
         // Position is irrelevant for matching — neither card has any name patterns to race.
         rwfitRing,
         colmiR11CRP,
+        azioRing,
     ]
 
     static func model(id: String?) -> WearableModel? {
