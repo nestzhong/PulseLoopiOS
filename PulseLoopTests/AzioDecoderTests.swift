@@ -124,11 +124,16 @@ final class AzioDecoderTests: XCTestCase {
     /// The captured `CC 82` summary body for the same night.
     private let nightOneSummary = "ff003300b6003b04007001591a0b0f1619001a0b10050900"
 
+    /// Page fixtures above are multi-line for readability; the wire carries one flat hex string.
+    private func hex(_ chunk: String) -> String {
+        chunk.filter { !$0.isWhitespace }
+    }
+
     func testSleepTimelineMatchesCapturedNight() {
         let decoder = makeDecoder()
         // The page prefix is the vendor's sleep id and deliberately ignored; the records carry dates.
-        _ = decoder.decode(packet(0xCC72, "6adf6640" + nightOnePage0.joined()))
-        _ = decoder.decode(packet(0xCC72, "6adf6640" + nightOnePage1.joined()))
+        _ = decoder.decode(packet(0xCC72, "6adf6640" + hex(nightOnePage0)))
+        _ = decoder.decode(packet(0xCC72, "6adf6640" + hex(nightOnePage1)))
         _ = decoder.decode(packet(0xCC82, nightOneSummary))
         let events = decoder.decode(packet(0xCC74, "1a0b10000000"))
 
